@@ -1,0 +1,358 @@
+# Metric registry for Malaysia Household Affordability Insight Agent
+# Rule: one metric = one definition. Power BI, SQL, Python agent and Genie must all use this file.
+
+metadata:
+  domain: malaysia_household_affordability
+  coverage_years: [2019, 2022, 2024]
+  grain: one row per state/federal territory per observation year; Malaysia fact is national level
+  currency: RM/month, nominal, not inflation-adjusted
+  version: 1.0
+
+metrics:
+  - id: mean_household_income
+    display_name: Mean Household Income
+    definition: Mean monthly household income for the selected state and year.
+    formula: fact_income.income_mean
+    grain: state-year
+    unit: RM/month
+    synonyms: [average household income, mean income]
+    powerbi_measure: Mean Household Income
+    sql_view: vw_state_kpis
+    sql_column: mean_household_income
+    allowed_dimensions: [state, year]
+    caveats:
+      - Nominal RM/month; not inflation-adjusted.
+      - Mean can be pulled up by high-income households; compare with median where relevant.
+    example_questions:
+      - What was Selangor's mean household income in 2024?
+    disallowed_claims:
+      - Do not describe mean income as typical household income without median context.
+
+  - id: expenditure_to_income_ratio
+    display_name: Expenditure-to-Income Ratio
+    definition: Mean household expenditure divided by mean household income for the selected state and year.
+    formula: mean_household_expenditure / mean_household_income
+    grain: state-year
+    unit: percent
+    synonyms: [E2I ratio, spending pressure, affordability pressure, cost burden]
+    powerbi_measure: Expenditure-to-Income Ratio
+    sql_view: vw_state_kpis
+    sql_column: expenditure_to_income_ratio
+    allowed_dimensions: [state, year]
+    caveats:
+      - Ratio of means, not the average household-level ratio.
+      - Higher means mean expenditure is closer to mean income; it does not prove individual household hardship.
+    example_questions:
+      - Which states had the highest expenditure-to-income ratio in 2024?
+    disallowed_claims:
+      - Do not claim a specific percentage of households spend this share of income.
+
+  - id: avg_state_income_growth_pct
+    display_name: Avg State Income Growth %
+    definition: Simple unweighted average of state-level mean household income growth across 16 states/federal territories.
+    formula: average over states of (end_year_income / start_year_income - 1)
+    grain: start_year-end_year
+    unit: percent
+    synonyms: [average state income growth]
+    powerbi_measure: Avg State Income Growth %
+    sql_view: vw_avg_state_growth
+    sql_column: avg_state_income_growth_pct
+    allowed_dimensions: [start_year, end_year]
+    caveats:
+      - Unweighted average across states; not Malaysia national growth.
+      - Small and large states count equally.
+    example_questions:
+      - What was the average state income growth from 2019 to 2024?
+    disallowed_claims:
+      - Do not call this Malaysia's national income growth.
+
+  - id: median_household_income
+    display_name: Median Household Income
+    definition: Median monthly household income for the selected state and year.
+    formula: fact_income.income_median
+    grain: state-year
+    unit: RM/month
+    synonyms: [median income, typical household income]
+    powerbi_measure: null
+    sql_view: vw_state_kpis
+    sql_column: median_household_income
+    allowed_dimensions: [state, year]
+    caveats:
+      - Nominal RM/month; not inflation-adjusted.
+      - Half of households earn above this value and half earn below it.
+      - Median is less affected by very high incomes than the mean.
+    example_questions:
+      - Compare mean and median household income for Selangor in 2024.
+    disallowed_claims:
+      - Do not describe median income as mean household income.
+
+  - id: mean_household_expenditure
+    display_name: Mean Household Expenditure
+    definition: Mean monthly household expenditure for the selected state and year.
+    formula: fact_state_expenditure.mean_expenditure
+    grain: state-year
+    unit: RM/month
+    synonyms: [average household expenditure, mean expenditure, household spending]
+    powerbi_measure: Mean Household Expenditure
+    sql_view: vw_state_kpis
+    sql_column: mean_household_expenditure
+    allowed_dimensions: [state, year]
+    caveats:
+      - Nominal RM/month; not inflation-adjusted.
+      - Mean expenditure does not show the distribution across households.
+    example_questions:
+      - What was Johor's mean household expenditure in 2024?
+    disallowed_claims:
+      - Do not describe mean expenditure as every household's spending.
+
+  - id: income_growth_pct
+    display_name: Income Growth %
+    definition: Percentage change in mean household income for the selected state between the start and end years.
+    formula: end_year_mean_household_income / start_year_mean_household_income - 1
+    grain: state-start_year-end_year
+    unit: percent
+    synonyms: [state income growth, household income growth]
+    powerbi_measure: Income Growth %
+    sql_view: vw_state_growth
+    sql_column: income_growth_pct
+    allowed_dimensions: [state, start_year, end_year]
+    caveats:
+      - Nominal growth; not inflation-adjusted.
+      - Total growth over the selected period, not annual growth or CAGR.
+      - Always state the start and end years.
+    example_questions:
+      - How much did Kedah's mean household income grow from 2019 to 2024?
+    disallowed_claims:
+      - Do not call this Malaysia national income growth.
+      - Do not present total period growth as annual growth.
+
+  - id: expenditure_growth_pct
+    display_name: Expenditure Growth %
+    definition: Percentage change in mean household expenditure for the selected state between the start and end years.
+    formula: end_year_mean_household_expenditure / start_year_mean_household_expenditure - 1
+    grain: state-start_year-end_year
+    unit: percent
+    synonyms: [state expenditure growth, household spending growth]
+    powerbi_measure: Expenditure Growth %
+    sql_view: vw_state_growth
+    sql_column: expenditure_growth_pct
+    allowed_dimensions: [state, start_year, end_year]
+    caveats:
+      - Nominal growth; not inflation-adjusted.
+      - Total growth over the selected period, not annual growth or CAGR.
+      - Always state the start and end years.
+    example_questions:
+      - How much did Kedah's mean household expenditure grow from 2019 to 2024?
+    disallowed_claims:
+      - Do not call this Malaysia national expenditure growth.
+      - Do not claim inflation caused the increase without external evidence.
+
+  - id: income_cagr_pct
+    display_name: Income CAGR %
+    definition: Compound annual growth rate of mean household income for the selected state between the start and end years.
+    formula: (end_year_mean_household_income / start_year_mean_household_income) ^ (1 / (end_year - start_year)) - 1
+    grain: state-start_year-end_year
+    unit: percent per year
+    synonyms: [annualised income growth, income CAGR]
+    powerbi_measure: null
+    sql_view: vw_state_growth
+    sql_column: income_cagr_pct
+    allowed_dimensions: [state, start_year, end_year]
+    caveats:
+      - Nominal CAGR; not inflation-adjusted.
+      - Annualised from two observation years; it does not show the path in between.
+      - Always state the start and end years.
+    example_questions:
+      - What was Kedah's income CAGR from 2019 to 2024?
+    disallowed_claims:
+      - Do not present CAGR as observed growth in every individual year.
+
+  - id: expenditure_cagr_pct
+    display_name: Expenditure CAGR %
+    definition: Compound annual growth rate of mean household expenditure for the selected state between the start and end years.
+    formula: (end_year_mean_household_expenditure / start_year_mean_household_expenditure) ^ (1 / (end_year - start_year)) - 1
+    grain: state-start_year-end_year
+    unit: percent per year
+    synonyms: [annualised expenditure growth, expenditure CAGR]
+    powerbi_measure: null
+    sql_view: vw_state_growth
+    sql_column: expenditure_cagr_pct
+    allowed_dimensions: [state, start_year, end_year]
+    caveats:
+      - Nominal CAGR; not inflation-adjusted.
+      - Annualised from two observation years; it does not show the path in between.
+      - Always state the start and end years.
+    example_questions:
+      - What was Kedah's expenditure CAGR from 2019 to 2024?
+    disallowed_claims:
+      - Do not present CAGR as observed growth in every individual year.
+
+  - id: expenditure_to_median_income_ratio
+    display_name: Expenditure-to-Median-Income Ratio
+    definition: Mean household expenditure divided by median household income for the selected state and year.
+    formula: mean_household_expenditure / median_household_income
+    grain: state-year
+    unit: percent
+    synonyms: [spending to median income, expenditure burden versus median income]
+    powerbi_measure: null
+    sql_view: vw_state_kpis
+    sql_column: expenditure_to_median_income_ratio
+    allowed_dimensions: [state, year]
+    caveats:
+      - Mixes mean expenditure with median income; interpret carefully.
+      - Not the average household-level expenditure share.
+      - Higher means mean expenditure is closer to median income.
+    example_questions:
+      - Which states had the highest expenditure-to-median-income ratio in 2024?
+    disallowed_claims:
+      - Do not claim this is the typical household's exact spending share.
+
+  - id: affordability_gap_pp
+    display_name: Affordability Gap (pp)
+    definition: Expenditure growth minus income growth for the selected state between the start and end years.
+    formula: expenditure_growth_pct - income_growth_pct
+    grain: state-start_year-end_year
+    unit: percentage points
+    synonyms: [growth gap, expenditure-income growth gap, affordability pressure gap]
+    powerbi_measure: null
+    sql_view: vw_state_growth
+    sql_column: affordability_gap_pp
+    allowed_dimensions: [state, start_year, end_year]
+    caveats:
+      - Measured in percentage points, not percent.
+      - Positive means expenditure grew faster than income over the selected period.
+      - Arithmetic gap only; it does not prove why expenditure grew faster.
+    example_questions:
+      - Which states had an affordability gap above 10 percentage points from 2019 to 2024?
+    disallowed_claims:
+      - Do not call the gap a percentage increase.
+      - Do not claim a causal reason from the gap alone.
+
+  - id: avg_state_expenditure_growth_pct
+    display_name: Avg State Expenditure Growth %
+    definition: Simple unweighted average of state-level mean household expenditure growth across 16 states/federal territories.
+    formula: average over states of (end_year_expenditure / start_year_expenditure - 1)
+    grain: start_year-end_year
+    unit: percent
+    synonyms: [average state expenditure growth]
+    powerbi_measure: Avg State Expenditure Growth %
+    sql_view: vw_avg_state_growth
+    sql_column: avg_state_expenditure_growth_pct
+    allowed_dimensions: [start_year, end_year]
+    caveats:
+      - Unweighted average across states; not Malaysia national growth.
+      - Small and large states count equally.
+    example_questions:
+      - What was the average state expenditure growth from 2019 to 2024?
+    disallowed_claims:
+      - Do not call this Malaysia's national expenditure growth.
+
+  - id: malaysia_mean_household_income
+    display_name: Malaysia Mean Household Income
+    definition: National mean monthly household income for Malaysia in the selected year.
+    formula: fact_malaysia.mean_income_malaysia
+    grain: malaysia-year
+    unit: RM/month
+    synonyms: [Malaysia average household income, national mean income]
+    powerbi_measure: Malaysia Mean Household Income (End Year)
+    sql_view: vw_malaysia_kpis
+    sql_column: malaysia_mean_household_income
+    allowed_dimensions: [year]
+    caveats:
+      - Nominal RM/month; not inflation-adjusted.
+      - National value; not a simple average of state means.
+    example_questions:
+      - What was Malaysia's mean household income in 2024?
+    disallowed_claims:
+      - Do not describe this as the unweighted average state income.
+
+  - id: malaysia_mean_household_expenditure
+    display_name: Malaysia Mean Household Expenditure
+    definition: National mean monthly household expenditure for Malaysia in the selected year.
+    formula: fact_malaysia.mean_expenditure_malaysia
+    grain: malaysia-year
+    unit: RM/month
+    synonyms: [Malaysia average household expenditure, national mean expenditure]
+    powerbi_measure: Malaysia Mean Household Expenditure (End Year)
+    sql_view: vw_malaysia_kpis
+    sql_column: malaysia_mean_household_expenditure
+    allowed_dimensions: [year]
+    caveats:
+      - Nominal RM/month; not inflation-adjusted.
+      - National value; not a simple average of state means.
+    example_questions:
+      - What was Malaysia's mean household expenditure in 2024?
+    disallowed_claims:
+      - Do not describe this as the unweighted average state expenditure.
+
+  - id: malaysia_income_growth_pct
+    display_name: Malaysia Income Growth %
+    definition: Percentage change in Malaysia national mean household income between the start and end years.
+    formula: end_year_malaysia_mean_household_income / start_year_malaysia_mean_household_income - 1
+    grain: malaysia-start_year-end_year
+    unit: percent
+    synonyms: [national income growth, Malaysia household income growth]
+    powerbi_measure: Malaysia Income Growth %
+    sql_view: vw_malaysia_growth
+    sql_column: malaysia_income_growth_pct
+    allowed_dimensions: [start_year, end_year]
+    caveats:
+      - Nominal growth; not inflation-adjusted.
+      - Total growth over the selected period, not annual growth or CAGR.
+      - Always state the start and end years.
+    example_questions:
+      - How much did Malaysia mean household income grow from 2019 to 2024?
+    disallowed_claims:
+      - Do not confuse this with Avg State Income Growth %.
+
+  - id: malaysia_expenditure_growth_pct
+    display_name: Malaysia Expenditure Growth %
+    definition: Percentage change in Malaysia national mean household expenditure between the start and end years.
+    formula: end_year_malaysia_mean_household_expenditure / start_year_malaysia_mean_household_expenditure - 1
+    grain: malaysia-start_year-end_year
+    unit: percent
+    synonyms: [national expenditure growth, Malaysia household expenditure growth]
+    powerbi_measure: Malaysia Expenditure Growth %
+    sql_view: vw_malaysia_growth
+    sql_column: malaysia_expenditure_growth_pct
+    allowed_dimensions: [start_year, end_year]
+    caveats:
+      - Nominal growth; not inflation-adjusted.
+      - Total growth over the selected period, not annual growth or CAGR.
+      - Always state the start and end years.
+    example_questions:
+      - How much did Malaysia mean household expenditure grow from 2019 to 2024?
+    disallowed_claims:
+      - Do not confuse this with Avg State Expenditure Growth %.
+
+  - id: malaysia_expenditure_to_income_ratio
+    display_name: Expenditure-to-Income Ratio Malaysia
+    definition: Malaysia national mean household expenditure divided by Malaysia national mean household income in the selected year.
+    formula: malaysia_mean_household_expenditure / malaysia_mean_household_income
+    grain: malaysia-year
+    unit: percent
+    synonyms: [Malaysia E2I ratio, national expenditure-to-income ratio]
+    powerbi_measure: Expenditure-to-Income Ratio Malaysia
+    sql_view: vw_malaysia_kpis
+    sql_column: malaysia_expenditure_to_income_ratio
+    allowed_dimensions: [year]
+    caveats:
+      - Ratio of national means, not the average household-level ratio.
+      - Nominal RM/month values; not inflation-adjusted.
+    example_questions:
+      - What was Malaysia's expenditure-to-income ratio in 2024?
+    disallowed_claims:
+      - Do not claim a specific percentage of households spend this share of income.
+
+global_rules:
+  available_years_only: [2019, 2022, 2024]
+  refuse_or_clarify:
+    - Missing years such as 2020, 2021, 2023
+    - Confident forecasts from three observation years
+    - Causal claims without external evidence
+    - Ambiguous metric or period
+  always_state:
+    - Start and end years for growth comparisons
+    - Nominal RM/month and not inflation-adjusted where relevant
+    - Ratio of means caveat for expenditure-to-income ratio
+    - Unweighted average caveat for avg state growth

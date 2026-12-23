@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+data/processed/*.duckdb
+powerbi/*backup*.pbix
+.streamlit/secrets.toml
+*.log

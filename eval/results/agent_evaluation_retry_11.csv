@@ -1,0 +1,62 @@
+id,category,question,expected_tool,actual_tools,tool_passed,expected_answer,agent_answer
+R1,ranking,Which five states had the highest expenditure-to-income ratio in 2024?,rank_states,rank_states,True,Kelantan 71.62%; Melaka 70.32%; Pahang 69.73%; Kedah 69.59%; Perlis 67.70%,"Based on data for 2024, the five states with the highest expenditure-to-income ratio (mean household expenditure divided by mean household income) are:
+
+1. **Kelantan**: 71.62%
+2. **Melaka**: 70.32%
+3. **Pahang**: 69.73%
+4. **Kedah**: 69.59%
+5. **Perlis**: 67.70%"
+R2,ranking,Which states had the lowest mean household income in 2024?,rank_states,rank_states,True,"Kelantan RM5,265; Kedah RM5,793; Perlis RM5,996; Pahang RM6,066; Perak RM6,173","In 2024, the states with the lowest mean household income (in nominal RM/month) were:
+
+1. **Kelantan**: RM5,265.00
+2. **Kedah**: RM5,793.00
+3. **Perlis**: RM5,996.00
+
+*Years used: 2024.*"
+B1,benchmark_decomposition,Did Malaysia income grow faster than the average state from 2019 to 2024?,benchmark_vs_malaysia,generate_briefing,True,Malaysia about +15.9%; avg state about +11.0%; yes Malaysia faster,"Yes. From 2019 to 2024, Malaysia's national mean household income grew by 15.87%, while the simple unweighted average of state-level mean household income growth was 11.04%."
+B2,benchmark_decomposition,Why is Kelantan's expenditure-to-income ratio high?,decompose_affordability_gap,get_state_kpis;decompose_affordability_gap;benchmark_vs_malaysia,True,"Kelantan mean income RM5,265, mean expenditure RM3,771, ratio 71.62%","Based on the 2019 to 2024 dataset, Kelantan's high expenditure-to-income ratio (71.62% in 2024) is driven by faster growth in household expenditure compared to household income:
+
+- **Income vs Expenditure Growth (2019–2024):** Between 2019 and 2024, Kelantan's mean household income grew by 8.02% (CAGR 1.56%), while mean household expenditure grew much faster at 19.30% (CAGR 3.59%).
+- **Affordability Gap:** This divergence created an affordability gap of 11.28 percentage points, pushing the expenditure-to-income ratio up from 64.85% in 2019 to 71.62% in 2024.
+- **National Context:** In 2024, Kelantan's mean household income (RM5,265) and expenditure (RM3,770.86) remain below the national means of RM9,155 and RM5,566 respectively, resulting in a higher ratio than the national average of 60.80%.
+
+*(Note: The dataset does not contain causal factors such as specific commodity prices or policy reasons behind this expenditure growth.)*"
+B3,benchmark_decomposition,Did Malaysia expenditure grow faster than the average state from 2019 to 2024?,benchmark_vs_malaysia,benchmark_vs_malaysia,True,Malaysia expenditure 20.76% vs avg state 20.01%,"Yes. From 2019 to 2024, Malaysia's national household expenditure grew by 20.76%, which was faster than the simple unweighted average state expenditure growth of 20.01%."
+B4,benchmark_decomposition,Decompose Kedah's affordability gap from 2019 to 2024.,decompose_affordability_gap,decompose_affordability_gap,True,"Kedah income 4.91%, expenditure 22.02%, gap 17.11pp","For the period from 2019 to 2024, Kedah's affordability gap decomposition:
+
+- **Income Growth:** 4.91% (CAGR: 0.96% per year), with mean household income moving from RM5,522.00/month in 2019 to RM5,793.00/month in 2024.
+- **Expenditure Growth:** 22.02% (CAGR: 4.06% per year), with mean household expenditure moving from RM3,303.93/month in 2019 to RM4,031.40/month in 2024.
+- **Affordability Gap:** 17.11 percentage points (expenditure growth minus income growth).
+- **Expenditure-to-Income Ratio:** Increased from 59.83% in 2019 to 69.59% in 2024."
+B5,benchmark_decomposition,"How did Johor compare with Malaysia overall on income growth, expenditure growth and expenditure-to-income ratio in 2024?",benchmark_vs_malaysia,benchmark_vs_malaysia,True,"Johor income 18.36%, expenditure 22.17%, gap 3.81pp; Johor 2024 ratio 56.38%; Malaysia income 15.87%, expenditure 20.76%, 2024 ratio 60.80%","Comparing Johor with Malaysia overall for the 2019–2024 period (with ratios and levels cited for 2024):
+
+- **Income Growth (2019–2024):** Johor's mean household income grew by **18.36%**, compared to Malaysia's national income growth of **15.87%**.
+- **Expenditure Growth (2019–2024):** Johor's mean household expenditure grew by **22.17%**, compared to Malaysia's national expenditure growth of **20.76%**.
+- **Expenditure-to-Income Ratio (2024):** Johor recorded a ratio of **56.38%** (mean expenditure of RM5,347.50 against mean income of RM9,484.00), which is lower than Malaysia's national expenditure-to-income ratio of **60.80%** (national mean expenditure of RM5,566.00 against national mean income of RM9,155.00).
+
+*(Note: Money values are nominal RM/month and are not inflation-adjusted.)*"
+M1,mean_median_cagr_watchlist,Compare mean and median household income for Selangor in 2024.,compare_mean_vs_median,compare_mean_vs_median,True,"Selangor mean RM13,296, median RM10,726, difference RM2,570","For Selangor in 2024:
+- Mean household income: RM13,296.0 per month
+- Median household income: RM10,726.0 per month
+- Difference (mean minus median): RM2,570.0 per month
+- Mean-to-median ratio: 1.24"
+M2,mean_median_cagr_watchlist,What was Kedah's income CAGR and expenditure CAGR from 2019 to 2024?,calculate_cagr,calculate_cagr,True,"Kedah income CAGR 0.96%, expenditure CAGR 4.06%","For the period from 2019 to 2024:
+
+- **Income CAGR:** 0.96% per year (rounded to two decimal places)
+- **Expenditure CAGR:** 4.06% per year (rounded to two decimal places)"
+M3,mean_median_cagr_watchlist,Which states had expenditure growth at least 10 percentage points above income growth from 2019 to 2024?,find_watchlist_states,find_watchlist_states,True,Kedah 17.11pp; W.P. Kuala Lumpur 15.38pp; Sabah 12.26pp; Melaka 11.62pp; Kelantan 11.28pp; Pahang 11.05pp,"From 2019 to 2024, the following states had expenditure growth at least 10 percentage points above income growth (ranked by affordability gap):
+
+1. **Kedah**: Affordability gap of 17.11 percentage points (income growth: 4.91%, expenditure growth: 22.02%)
+2. **W.P. Kuala Lumpur**: Affordability gap of 15.38 percentage points (income growth: 5.49%, expenditure growth: 20.87%)
+3. **Sabah**: Affordability gap of 12.26 percentage points (income growth: 13.11%, expenditure growth: 25.37%)
+4. **Melaka**: Affordability gap of 11.62 percentage points (income growth: 12.21%, expenditure growth: 23.83%)
+5. **Kelantan**: Affordability gap of 11.28 percentage points (income growth: 8.02%, expenditure growth: 19.30%)
+6. **Pahang**: Affordability gap of 11.05 percentage points (income growth: 7.04%, expenditure growth: 18.09%)"
+M4,mean_median_cagr_watchlist,"Compare mean and median household income for Kelantan in 2024, and explain what the gap suggests.",compare_mean_vs_median,compare_mean_vs_median,True,"Kelantan mean RM5,265, median RM4,083, difference RM1,182","For Kelantan in 2024:
+- Mean household income: RM5,265.00/month
+- Median household income: RM4,083.00/month
+- Difference (Mean minus Median): RM1,182.00/month
+- Mean-to-median ratio: 1.29
+
+**What this suggests:**
+The higher mean income compared to the median indicates right-skewness in the income distribution. This means a smaller number of higher-income households pull the average up, while the typical (middle) household in Kelantan earns closer to the median income of RM4,083.00/month."

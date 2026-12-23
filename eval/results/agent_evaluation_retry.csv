@@ -1,0 +1,2 @@
+id,category,question,expected_tool,actual_tools,tool_passed,expected_answer,agent_answer
+L5,lookup,What was Malaysia's expenditure-to-income ratio in 2024?,benchmark_vs_malaysia,benchmark_vs_malaysia,True,60.80%,"In 2024, Malaysia's expenditure-to-income ratio (national mean household expenditure divided by national mean household income) was **60.80%** (based on a mean household income of RM9,155/month and a mean household expenditure of RM5,566/month)."
